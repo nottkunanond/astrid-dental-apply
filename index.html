@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ใบสมัครงานออนไลน์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --navy:#1b2a4a;
+    --navy-light:#2c4470;
+    --accent:#c9a24b;
+    --bg:#f4f6fa;
+    --card:#ffffff;
+    --border:#dde3ee;
+    --text:#242c3d;
+    --muted:#6b7488;
+    --danger:#c0392b;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Sarabun','Tahoma','Leelawadee UI',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    padding:24px 16px 80px;
+  }
+  .wrap{max-width:880px;margin:0 auto;}
+  .header{
+    background:linear-gradient(135deg,var(--navy),var(--navy-light));
+    color:#fff;
+    border-radius:14px;
+    padding:28px 32px;
+    margin-bottom:20px;
+    box-shadow:0 8px 24px rgba(27,42,74,0.18);
+  }
+  .header h1{margin:0 0 6px;font-size:26px;font-weight:700;}
+  .header p{margin:0;color:#cfd8ee;font-size:14px;}
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:24px 26px;
+    margin-bottom:18px;
+  }
+  .card h2{
+    font-size:16px;
+    margin:0 0 18px;
+    color:var(--navy);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    border-bottom:2px solid var(--accent);
+    padding-bottom:10px;
+  }
+  .card h2 span.num{
+    background:var(--navy);
+    color:#fff;
+    width:22px;height:22px;
+    border-radius:50%;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:12px;
+  }
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 18px;}
+  .grid.col3{grid-template-columns:repeat(3,1fr);}
+  .field{display:flex;flex-direction:column;gap:5px;}
+  .field.full{grid-column:1/-1;}
+  label{font-size:13px;font-weight:600;color:var(--navy);}
+  label .opt{font-weight:400;color:var(--muted);font-size:11px;}
+  input[type=text],input[type=email],input[type=tel],input[type=number],input[type=date],select,textarea{
+    font-family:inherit;
+    font-size:14px;
+    padding:9px 11px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    background:#fbfcfe;
+    color:var(--text);
+    outline:none;
+    transition:border-color .15s, box-shadow .15s;
+    width:100%;
+  }
+  input:focus,select:focus,textarea:focus{
+    border-color:var(--navy-light);
+    box-shadow:0 0 0 3px rgba(44,68,112,0.12);
+    background:#fff;
+  }
+  textarea{resize:vertical;min-height:64px;}
+  .repeat-block{border:1px dashed var(--border);border-radius:10px;padding:14px 14px 4px;margin-bottom:12px;position:relative;background:#fafbfd;}
+  .repeat-block .tag{position:absolute;top:-10px;left:12px;background:var(--navy);color:#fff;font-size:11px;padding:2px 10px;border-radius:20px;}
+  .photo-row{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;}
+  .photo-box{
+    width:110px;height:140px;border:2px dashed var(--border);border-radius:8px;
+    display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;
+    background:#fbfcfe;color:var(--muted);font-size:11px;text-align:center;overflow:hidden;flex-shrink:0;cursor:pointer;
+  }
+  .photo-box img{width:100%;height:100%;object-fit:cover;}
+  .photo-box.invalid{border-color:var(--danger);background:#fff5f5;}
+  .checkbox-row{display:flex;gap:14px 18px;flex-wrap:wrap;margin-top:4px;}
+  .checkbox-row label{display:flex;align-items:center;gap:6px;font-weight:400;font-size:14px;color:var(--text);}
+  .actions{
+    position:sticky;bottom:0;
+    background:linear-gradient(0deg,var(--bg) 60%,transparent);
+    padding:18px 0 6px;
+    display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;
+  }
+  button{
+    font-family:inherit;font-size:14.5px;font-weight:600;
+    padding:12px 22px;border-radius:9px;border:none;cursor:pointer;
+    transition:transform .1s, box-shadow .15s;
+  }
+  button:active{transform:translateY(1px);}
+  .btn-primary{background:var(--navy);color:#fff;box-shadow:0 6px 16px rgba(27,42,74,0.25);}
+  .btn-primary:hover{background:var(--navy-light);}
+  .btn-primary:disabled{opacity:.6;cursor:wait;}
+  .btn-secondary{background:var(--accent);color:#3a2c0a;box-shadow:0 6px 16px rgba(201,162,75,0.3);}
+  .btn-secondary:hover{filter:brightness(0.95);}
+  .btn-secondary:disabled{opacity:.6;cursor:wait;}
+  .btn-ghost{background:#fff;color:var(--navy);border:1px solid var(--border);}
+  .btn-ghost:hover{background:#eef1f7;}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:2px;}
+  .req{color:var(--danger);}
+  #status{font-size:13px;margin-top:8px;text-align:right;min-height:18px;color:var(--muted);}
+
+  /* ---- Hidden print/preview layout used to render the PDF ---- */
+  #printArea{
+    position:fixed;top:0;left:-10000px;
+    width:794px; /* ~210mm at 96dpi */
+    background:#fff;
+    padding:40px 46px;
+    font-family:'Sarabun',sans-serif;
+    color:#1a1a1a;
+  }
+  #printArea h1.pt{font-size:22px;margin:0 0 2px;text-align:center;color:var(--navy);}
+  #printArea .psub{text-align:center;font-size:12px;color:#666;margin-bottom:18px;}
+  #printArea .prow{display:flex;gap:14px;margin-bottom:16px;}
+  #printArea .pphoto{width:100px;height:126px;border:1px solid #ccc;flex-shrink:0;object-fit:cover;}
+  #printArea .psection{font-size:14px;font-weight:700;color:#fff;background:var(--navy);padding:6px 10px;margin:16px 0 10px;border-radius:4px;}
+  #printArea table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:6px;}
+  #printArea td{padding:5px 6px;vertical-align:top;}
+  #printArea td.plabel{width:150px;color:#555;font-weight:600;white-space:nowrap;}
+  #printArea td.pval{border-bottom:1px solid #ddd;}
+  #printArea .phist{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:10px;}
+  #printArea .phist th,#printArea .phist td{border:1px solid #ccc;padding:5px 6px;text-align:left;}
+  #printArea .phist th{background:#eef1f7;color:var(--navy);}
+  #printArea .psign{margin-top:26px;display:flex;justify-content:flex-end;}
+  #printArea .psign div{text-align:center;font-size:12.5px;}
+  #printArea .psign .line{border-bottom:1px solid #333;width:220px;padding-top:26px;margin-bottom:6px;}
+
+  @media (max-width:640px){
+    .grid, .grid.col3{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <h1>ใบสมัครงาน บริษัท แอสทริด เดนทัล กรุ๊ป จำกัด</h1>
+    <p>กรอกข้อมูลให้ครบถ้วน จากนั้นกดปุ่ม "ดาวน์โหลดเป็น PDF" หรือ "แชร์ไฟล์ PDF" ด้านล่างเพื่อบันทึก/ส่งใบสมัครของคุณ</p>
+  </div>
+
+  <form id="jobForm">
+
+    <!-- ตำแหน่งที่สมัคร -->
+    <div class="card">
+      <h2><span class="num">1</span>ตำแหน่งงานที่สมัคร</h2>
+      <div class="grid">
+        <div class="field">
+          <label>ตำแหน่งที่ต้องการสมัคร <span class="req">*</span></label>
+          <select id="position" required onchange="onPositionChange()">
+            <option value="">-- เลือกตำแหน่ง --</option>
+            <option value="ผู้จัดการสาขา (Operation Manager)">1. ผู้จัดการสาขา (Operation Manager)</option>
+            <option value="พนักงานต้อนรับ (Receptionist/Admin)">2. พนักงานต้อนรับ (Receptionist/Admin)</option>
+            <option value="หัวหน้าผู้ช่วยทันตแพทย์ (Head of Dental Assistant)">3. หัวหน้าผู้ช่วยทันตแพทย์ (Head of Dental Assistant)</option>
+            <option value="ผู้ช่วยทันตแพทย์ (Dental Assistant)">4. ผู้ช่วยทันตแพทย์ (Dental Assistant)</option>
+            <option value="แม่บ้าน (Housemaid)">5. แม่บ้าน (Housemaid)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>เงินเดือนที่คาดหวัง</label>
+          <input type="text" id="expectedSalary" placeholder="เช่น 25,000 บาท">
+        </div>
+        <div class="field">
+          <label>วันที่สามารถเริ่มงานได้</label>
+          <input type="date" id="startDate">
+        </div>
+        <div class="field">
+          <label>ทราบข่าวการรับสมัครจาก</label>
+          <select id="source">
+            <option value="">-- เลือก --</option>
+            <option>เว็บไซต์บริษัท</option>
+            <option>เว็บหางาน (JobsDB, JobThai ฯลฯ)</option>
+            <option>Facebook / โซเชียลมีเดีย</option>
+            <option>LineOA / Line OpenChat</option>
+            <option>เพื่อน / คนรู้จักแนะนำ</option>
+            <option>อื่นๆ</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- ข้อมูลส่วนตัว -->
+    <div class="card">
+      <h2><span class="num">2</span>ข้อมูลส่วนตัว</h2>
+      <div class="photo-row" style="margin-bottom:16px;">
+        <div class="photo-box" id="photoBox" onclick="document.getElementById('photoInput').click()">
+          <span id="photoLabel">คลิกเพื่ออัปโหลดรูปถ่าย<br><span class="req">* บังคับ</span></span>
+        </div>
+        <input type="file" id="photoInput" accept="image/*" style="display:none">
+        <div class="grid" style="flex:1;min-width:260px;">
+          <div class="field">
+            <label>ชื่อ <span class="req">*</span></label>
+            <input type="text" id="firstName" required>
+          </div>
+          <div class="field">
+            <label>นามสกุล <span class="req">*</span></label>
+            <input type="text" id="lastName" required>
+          </div>
+          <div class="field">
+            <label>ชื่อเล่น</label>
+            <input type="text" id="nickname">
+          </div>
+          <div class="field">
+            <label>เพศ</label>
+            <select id="gender">
+              <option value="">-- เลือก --</option>
+              <option>ชาย</option>
+              <option>หญิง</option>
+              <option>ไม่ระบุ</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="grid col3">
+        <div class="field">
+          <label>วัน/เดือน/ปีเกิด <span class="req">*</span></label>
+          <input type="date" id="dob" required>
+        </div>
+        <div class="field">
+          <label>อายุ <span class="req">*</span></label>
+          <input type="number" id="age" min="0" placeholder="ปี" required>
+        </div>
+        <div class="field">
+          <label>สัญชาติ <span class="req">*</span></label>
+          <input type="text" id="nationality" value="ไทย" required>
+        </div>
+        <div class="field">
+          <label>ศาสนา</label>
+          <input type="text" id="religion">
+        </div>
+        <div class="field">
+          <label>เลขบัตรประชาชน <span class="req">*</span></label>
+          <input type="text" id="idCard" placeholder="X-XXXX-XXXXX-XX-X" required>
+        </div>
+        <div class="field">
+          <label>สถานภาพ <span class="req">*</span></label>
+          <select id="maritalStatus" required>
+            <option value="">-- เลือก --</option>
+            <option>โสด</option>
+            <option>สมรส</option>
+            <option>หย่าร้าง</option>
+            <option>หม้าย</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid" style="margin-top:14px;">
+        <div class="field full">
+          <label>ที่อยู่ปัจจุบัน <span class="req">*</span></label>
+          <textarea id="address" rows="2" placeholder="บ้านเลขที่ ถนน ตำบล/แขวง อำเภอ/เขต จังหวัด รหัสไปรษณีย์" required></textarea>
+        </div>
+        <div class="field">
+          <label>เบอร์โทรศัพท์ <span class="req">*</span></label>
+          <input type="tel" id="phone" required placeholder="0XX-XXX-XXXX">
+        </div>
+        <div class="field">
+          <label>อีเมล <span class="opt">(ไม่บังคับ)</span></label>
+          <input type="email" id="email">
+        </div>
+        <div class="field">
+          <label>Line ID <span class="req">*</span></label>
+          <input type="text" id="lineId" required>
+        </div>
+        <div class="field">
+          <label>ผู้ติดต่อฉุกเฉิน (ชื่อ-นามสกุล)</label>
+          <input type="text" id="emergencyName">
+        </div>
+        <div class="field">
+          <label>เบอร์โทรผู้ติดต่อฉุกเฉิน</label>
+          <input type="tel" id="emergencyPhone">
+        </div>
+      </div>
+    </div>
+
+    <!-- ประวัติการศึกษา -->
+    <div class="card">
+      <h2><span class="num">3</span>ประวัติการศึกษา</h2>
+      <div id="eduList"></div>
+      <button type="button" class="btn-ghost" onclick="addEdu()">+ เพิ่มระดับการศึกษา</button>
+    </div>
+
+    <!-- ประสบการณ์ทำงาน -->
+    <div class="card">
+      <h2><span class="num">4</span>ประสบการณ์การทำงาน</h2>
+      <div id="workList"></div>
+      <button type="button" class="btn-ghost" onclick="addWork()">+ เพิ่มประสบการณ์ทำงาน</button>
+    </div>
+
+    <!-- ความสามารถพิเศษ -->
+    <div class="card">
+      <h2><span class="num">5</span>ความสามารถพิเศษ</h2>
+      <div class="grid">
+        <div class="field">
+          <label>การสื่อสารภาษาอังกฤษ</label>
+          <select id="englishLevel">
+            <option value="">-- เลือกระดับ --</option>
+            <option>ดีมาก</option>
+            <option>ปานกลาง</option>
+            <option>พอใช้</option>
+            <option>ไม่สามารถสื่อสารได้</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>ทักษะคอมพิวเตอร์ / โปรแกรม</label>
+          <input type="text" id="computerSkills" placeholder="เช่น Excel, Photoshop, Python">
+        </div>
+        <div class="field full">
+          <label>ภาษาอื่นๆ (นอกเหนือจากอังกฤษ)</label>
+          <div id="langList"></div>
+          <button type="button" class="btn-ghost" onclick="addLang()">+ เพิ่มภาษา</button>
+        </div>
+        <div class="field">
+          <label>โปรแกรมจัดการคลินิกที่เคยใช้ <span class="opt">(ไม่บังคับ)</span></label>
+          <input type="text" id="clinicSoftware" placeholder="เช่น Jera, Cliniter, FD, doctorrase">
+        </div>
+        <div class="field full">
+          <label>การเดินทางมาทำงาน (เลือกได้หลายข้อ)</label>
+          <div class="checkbox-row">
+            <label><input type="checkbox" class="commute" value="รถยนต์ส่วนตัว"> รถยนต์ส่วนตัว</label>
+            <label><input type="checkbox" class="commute" value="รถจักรยานยนต์"> รถจักรยานยนต์</label>
+            <label><input type="checkbox" class="commute" value="รถไฟฟ้า"> รถไฟฟ้า</label>
+            <label><input type="checkbox" class="commute" value="รถเมล์"> รถเมล์</label>
+            <label><input type="checkbox" class="commute" value="รถ Taxi"> รถ Taxi</label>
+          </div>
+        </div>
+        <div class="field full" id="dentalTasksField" style="display:none;">
+          <label>งานที่สามารถช่วยได้ (เลือกได้หลายข้อ)</label>
+          <div class="checkbox-row">
+            <label><input type="checkbox" class="dental-task" value="งานทั่วไป"> งานทั่วไป</label>
+            <label><input type="checkbox" class="dental-task" value="ศัลยกรรม"> ศัลยกรรม</label>
+            <label><input type="checkbox" class="dental-task" value="จัดฟันลวด"> จัดฟันลวด</label>
+            <label><input type="checkbox" class="dental-task" value="รากเทียม"> รากเทียม</label>
+            <label><input type="checkbox" class="dental-task" value="รักษารากฟัน"> รักษารากฟัน</label>
+            <label><input type="checkbox" class="dental-task" value="เด็ก"> เด็ก</label>
+            <label><input type="checkbox" class="dental-task" value="โรคเหงือก"> โรคเหงือก</label>
+            <label><input type="checkbox" class="dental-task" value="ฟันปลอม"> ฟันปลอม</label>
+            <label><input type="checkbox" class="dental-task" value="จัดฟันใส"> จัดฟันใส</label>
+            <label><input type="checkbox" class="dental-task" value="อุดฟัน"> อุดฟัน</label>
+          </div>
+        </div>
+        <div class="field full">
+          <label>ความสามารถ / ความชำนาญพิเศษอื่นๆ</label>
+          <textarea id="otherSkills" rows="2"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- บุคคลอ้างอิง -->
+    <div class="card">
+      <h2><span class="num">6</span>บุคคลอ้างอิง</h2>
+      <div class="grid col3">
+        <div class="field">
+          <label>ชื่อ-นามสกุล</label>
+          <input type="text" id="refName">
+        </div>
+        <div class="field">
+          <label>ความสัมพันธ์</label>
+          <input type="text" id="refRelation">
+        </div>
+        <div class="field">
+          <label>เบอร์โทรศัพท์</label>
+          <input type="tel" id="refPhone">
+        </div>
+      </div>
+    </div>
+
+    <!-- ยืนยันข้อมูล -->
+    <div class="card">
+      <h2><span class="num">7</span>ยืนยันความถูกต้องของข้อมูล</h2>
+      <div class="grid">
+        <div class="field">
+          <label>ชื่อผู้สมัคร (เซ็นชื่อกำกับ) <span class="req">*</span></label>
+          <input type="text" id="signature" required placeholder="พิมพ์ชื่อ-นามสกุลของท่าน">
+        </div>
+        <div class="field">
+          <label>วันที่กรอกใบสมัคร</label>
+          <input type="date" id="fillDate">
+        </div>
+      </div>
+      <div class="checkbox-row" style="flex-direction:column;align-items:flex-start;gap:10px;margin-top:10px;">
+        <label style="align-items:flex-start;">
+          <input type="checkbox" id="confirmTruth" required style="margin-top:3px;">
+          <span>ข้าพเจ้ายืนยันขอรับรองว่าข้อมูลทั้งหมดเป็นความจริง <span class="req">*</span></span>
+        </label>
+        <label style="align-items:flex-start;">
+          <input type="checkbox" id="consentUse" required style="margin-top:3px;">
+          <span>ข้าพเจ้ายินยอมให้บริษัทสามารถใช้ข้อมูลทั้งหมดนี้เพื่อประโยชน์แก่ข้าพเจ้าในการสมัครงาน <span class="req">*</span></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn-ghost" onclick="clearForm()">ล้างข้อมูลทั้งหมด</button>
+      <button type="button" class="btn-secondary" id="shareBtn" onclick="sharePDF()">📤 แชร์ไฟล์ PDF (Email/LINE)</button>
+      <button type="button" class="btn-primary" id="downloadBtn" onclick="downloadPDF()">⬇ ดาวน์โหลดเป็น PDF</button>
+    </div>
+    <div id="status"></div>
+    <p class="hint" style="text-align:right;">หมายเหตุ: ปุ่ม "แชร์ไฟล์ PDF" จะเปิดหน้าต่างแชร์ของอุปกรณ์ (รองรับดีที่สุดบนมือถือ) ให้เลือกส่งผ่าน LINE หรืออีเมลได้โดยตรง หากอุปกรณ์ไม่รองรับ ระบบจะดาวน์โหลดไฟล์ให้แทน สามารถแนบไฟล์ส่งเองได้ภายหลัง</p>
+  </form>
+</div>
+
+<!-- Hidden print layout, populated + rendered to canvas for the PDF -->
+<div id="printArea"></div>
+
+<script>
+let photoDataUrl = "";
+let eduCount = 0;
+let workCount = 0;
+let langCount = 0;
+
+document.getElementById('photoInput').addEventListener('change', function(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    const img = new Image();
+    img.onload = function(){
+      const maxDim = 600;
+      let w = img.width, h = img.height;
+      if(w > h && w > maxDim){ h = Math.round(h * maxDim / w); w = maxDim; }
+      else if(h >= w && h > maxDim){ w = Math.round(w * maxDim / h); h = maxDim; }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      photoDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+      document.getElementById('photoBox').innerHTML = '<img src="'+photoDataUrl+'">';
+      document.getElementById('photoBox').classList.remove('invalid');
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('fillDate').valueAsDate = new Date();
+
+function onPositionChange(){
+  const pos = document.getElementById('position').value;
+  const isDental = pos.includes('ผู้ช่วยทันตแพทย์');
+  document.getElementById('dentalTasksField').style.display = isDental ? '' : 'none';
+}
+
+function addEdu(){
+  eduCount++;
+  const id = 'edu'+eduCount;
+  const div = document.createElement('div');
+  div.className = 'repeat-block';
+  div.id = id;
+  div.innerHTML = `
+    <span class="tag">การศึกษา #${eduCount}</span>
+    <div class="grid col3">
+      <div class="field"><label>ระดับการศึกษา</label>
+        <select class="edu-level">
+          <option value="">-- เลือก --</option>
+          <option>มัธยมศึกษา</option><option>ปวช.</option><option>ปวส.</option>
+          <option>ปริญญาตรี</option><option>ปริญญาโท</option><option>ปริญญาเอก</option><option>อื่นๆ</option>
+        </select>
+      </div>
+      <div class="field"><label>สถาบันการศึกษา</label><input type="text" class="edu-school"></div>
+      <div class="field"><label>สาขาวิชา</label><input type="text" class="edu-major"></div>
+      <div class="field"><label>ปีที่สำเร็จการศึกษา</label><input type="text" class="edu-year" placeholder="พ.ศ."></div>
+      <div class="field"><label>เกรดเฉลี่ย</label><input type="text" class="edu-gpa"></div>
+      <div class="field" style="align-self:end;"><button type="button" class="btn-ghost" onclick="removeBlock('${id}')">ลบรายการนี้</button></div>
+    </div>`;
+  document.getElementById('eduList').appendChild(div);
+}
+
+function addWork(){
+  workCount++;
+  const id = 'work'+workCount;
+  const div = document.createElement('div');
+  div.className = 'repeat-block';
+  div.id = id;
+  div.innerHTML = `
+    <span class="tag">ประสบการณ์ #${workCount}</span>
+    <div class="grid col3">
+      <div class="field"><label>บริษัท/คลินิก</label><input type="text" class="work-company"></div>
+      <div class="field"><label>ตำแหน่ง</label><input type="text" class="work-position"></div>
+      <div class="field"><label>ระยะเวลาทำงาน</label><input type="text" class="work-period" placeholder="เช่น 2565-2567"></div>
+      <div class="field"><label>เงินเดือนล่าสุด</label><input type="text" class="work-salary"></div>
+      <div class="field"><label>สาเหตุที่ลาออก</label><input type="text" class="work-reason"></div>
+      <div class="field" style="align-self:end;"><button type="button" class="btn-ghost" onclick="removeBlock('${id}')">ลบรายการนี้</button></div>
+    </div>`;
+  document.getElementById('workList').appendChild(div);
+}
+
+function addLang(){
+  langCount++;
+  const id = 'lang'+langCount;
+  const div = document.createElement('div');
+  div.className = 'repeat-block';
+  div.id = id;
+  div.innerHTML = `
+    <span class="tag">ภาษา #${langCount}</span>
+    <div class="grid col3">
+      <div class="field"><label>ภาษา</label><input type="text" class="lang-name" placeholder="เช่น จีน, ญี่ปุ่น"></div>
+      <div class="field"><label>ระดับความสามารถ</label>
+        <select class="lang-level">
+          <option value="">-- เลือกระดับ --</option>
+          <option>ดีมาก</option><option>ปานกลาง</option><option>พอใช้</option><option>ไม่สามารถสื่อสารได้</option>
+        </select>
+      </div>
+      <div class="field" style="align-self:end;"><button type="button" class="btn-ghost" onclick="removeBlock('${id}')">ลบรายการนี้</button></div>
+    </div>`;
+  document.getElementById('langList').appendChild(div);
+}
+
+function removeBlock(id){
+  const el = document.getElementById(id);
+  if(el) el.remove();
+}
+
+// start with one row each
+addEdu();
+addWork();
+
+function clearForm(){
+  if(!confirm('ต้องการล้างข้อมูลทั้งหมดในฟอร์มหรือไม่?')) return;
+  document.getElementById('jobForm').reset();
+  document.getElementById('eduList').innerHTML = '';
+  document.getElementById('workList').innerHTML = '';
+  document.getElementById('langList').innerHTML = '';
+  eduCount = 0; workCount = 0; langCount = 0;
+  addEdu(); addWork();
+  photoDataUrl = '';
+  const pb = document.getElementById('photoBox');
+  pb.innerHTML = '<span id="photoLabel">คลิกเพื่ออัปโหลดรูปถ่าย<br><span class="req">* บังคับ</span></span>';
+  pb.classList.remove('invalid');
+  document.getElementById('fillDate').valueAsDate = new Date();
+  document.getElementById('dentalTasksField').style.display = 'none';
+  document.getElementById('status').textContent = '';
+}
+
+function validatePhoto(){
+  const box = document.getElementById('photoBox');
+  if(!photoDataUrl){
+    box.classList.add('invalid');
+    box.scrollIntoView({behavior:'smooth', block:'center'});
+    return false;
+  }
+  box.classList.remove('invalid');
+  return true;
+}
+
+function val(id){
+  const el = document.getElementById(id);
+  if(!el) return '';
+  return el.value ? el.value.trim() : '';
+}
+function checked(id){
+  const el = document.getElementById(id);
+  return el && el.checked;
+}
+function fmtDate(v){
+  if(!v) return '-';
+  const d = new Date(v+'T00:00:00');
+  if(isNaN(d)) return v;
+  const months = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  return d.getDate()+' '+months[d.getMonth()]+' '+(d.getFullYear()+543);
+}
+function esc(s){
+  return (s||'-').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function buildPrintArea(){
+  const fullName = (val('firstName')+' '+val('lastName')).trim() || '-';
+  const isDental = val('position').includes('ผู้ช่วยทันตแพทย์');
+
+  let eduRows = '';
+  document.querySelectorAll('#eduList .repeat-block').forEach(b=>{
+    const level = b.querySelector('.edu-level').value || '-';
+    const school = b.querySelector('.edu-school').value || '-';
+    const major = b.querySelector('.edu-major').value || '-';
+    const year = b.querySelector('.edu-year').value || '-';
+    const gpa = b.querySelector('.edu-gpa').value || '-';
+    eduRows += `<tr><td>${esc(level)}</td><td>${esc(school)}</td><td>${esc(major)}</td><td>${esc(year)}</td><td>${esc(gpa)}</td></tr>`;
+  });
+  if(!eduRows) eduRows = '<tr><td colspan="5" style="text-align:center;color:#888;">- ไม่ได้ระบุ -</td></tr>';
+
+  let workRows = '';
+  document.querySelectorAll('#workList .repeat-block').forEach(b=>{
+    const company = b.querySelector('.work-company').value || '-';
+    const position = b.querySelector('.work-position').value || '-';
+    const period = b.querySelector('.work-period').value || '-';
+    const salary = b.querySelector('.work-salary').value || '-';
+    const reason = b.querySelector('.work-reason').value || '-';
+    workRows += `<tr><td>${esc(company)}</td><td>${esc(position)}</td><td>${esc(period)}</td><td>${esc(salary)}</td><td>${esc(reason)}</td></tr>`;
+  });
+  if(!workRows) workRows = '<tr><td colspan="5" style="text-align:center;color:#888;">- ไม่มีประสบการณ์ทำงาน -</td></tr>';
+
+  let langParts = [];
+  document.querySelectorAll('#langList .repeat-block').forEach(b=>{
+    const name = b.querySelector('.lang-name').value.trim();
+    const level = b.querySelector('.lang-level').value;
+    if(name) langParts.push(name + (level ? ' ('+level+')' : ''));
+  });
+  const otherLangText = langParts.length ? langParts.join(', ') : '-';
+
+  const dentalChecked = Array.from(document.querySelectorAll('.dental-task:checked')).map(cb=>cb.value);
+  const dentalTasksText = dentalChecked.length ? dentalChecked.join(', ') : '-';
+
+  const commuteChecked = Array.from(document.querySelectorAll('.commute:checked')).map(cb=>cb.value);
+  const commuteText = commuteChecked.length ? commuteChecked.join(', ') : '-';
+
+  const photoHtml = photoDataUrl ? `<img class="pphoto" src="${photoDataUrl}">` : `<div class="pphoto" style="display:flex;align-items:center;justify-content:center;font-size:10px;color:#999;border:1px solid #ccc;">ไม่มีรูป</div>`;
+
+  const html = `
+    <h1 class="pt">ใบสมัครงาน บริษัท แอสทริด เดนทัล กรุ๊ป จำกัด</h1>
+    <div class="psub">ตำแหน่งที่สมัคร: ${esc(val('position'))}</div>
+
+    <div class="prow">
+      ${photoHtml}
+      <table style="flex:1;">
+        <tr><td class="plabel">ชื่อ-นามสกุล</td><td class="pval">${esc(fullName)} ${val('nickname') ? '(ชื่อเล่น '+esc(val('nickname'))+')' : ''}</td></tr>
+        <tr><td class="plabel">เพศ / อายุ</td><td class="pval">${esc(val('gender'))} / ${esc(val('age'))} ปี</td></tr>
+        <tr><td class="plabel">วันเกิด</td><td class="pval">${fmtDate(val('dob'))}</td></tr>
+        <tr><td class="plabel">สัญชาติ / ศาสนา</td><td class="pval">${esc(val('nationality'))} / ${esc(val('religion'))}</td></tr>
+        <tr><td class="plabel">เลขบัตรประชาชน</td><td class="pval">${esc(val('idCard'))}</td></tr>
+        <tr><td class="plabel">สถานภาพ</td><td class="pval">${esc(val('maritalStatus'))}</td></tr>
+      </table>
+    </div>
+
+    <table>
+      <tr><td class="plabel">ที่อยู่ปัจจุบัน</td><td class="pval">${esc(val('address'))}</td></tr>
+      <tr><td class="plabel">เบอร์โทรศัพท์</td><td class="pval">${esc(val('phone'))}</td></tr>
+      <tr><td class="plabel">อีเมล</td><td class="pval">${esc(val('email'))}</td></tr>
+      <tr><td class="plabel">Line ID</td><td class="pval">${esc(val('lineId'))}</td></tr>
+      <tr><td class="plabel">ผู้ติดต่อฉุกเฉิน</td><td class="pval">${esc(val('emergencyName'))} ${val('emergencyPhone') ? '('+esc(val('emergencyPhone'))+')' : ''}</td></tr>
+      <tr><td class="plabel">เงินเดือนที่คาดหวัง</td><td class="pval">${esc(val('expectedSalary'))}</td></tr>
+      <tr><td class="plabel">วันที่พร้อมเริ่มงาน</td><td class="pval">${fmtDate(val('startDate'))}</td></tr>
+      <tr><td class="plabel">ทราบข่าวจาก</td><td class="pval">${esc(val('source'))}</td></tr>
+    </table>
+
+    <div class="psection">ประวัติการศึกษา</div>
+    <table class="phist">
+      <tr><th>ระดับ</th><th>สถาบัน</th><th>สาขา</th><th>ปีที่จบ</th><th>เกรดเฉลี่ย</th></tr>
+      ${eduRows}
+    </table>
+
+    <div class="psection">ประสบการณ์การทำงาน</div>
+    <table class="phist">
+      <tr><th>บริษัท/คลินิก</th><th>ตำแหน่ง</th><th>ระยะเวลา</th><th>เงินเดือน</th><th>สาเหตุที่ออก</th></tr>
+      ${workRows}
+    </table>
+
+    <div class="psection">ความสามารถพิเศษ</div>
+    <table>
+      <tr><td class="plabel">การสื่อสารภาษาอังกฤษ</td><td class="pval">${esc(val('englishLevel'))}</td></tr>
+      <tr><td class="plabel">ภาษาอื่นๆ</td><td class="pval">${esc(otherLangText)}</td></tr>
+      <tr><td class="plabel">ทักษะคอมพิวเตอร์</td><td class="pval">${esc(val('computerSkills'))}</td></tr>
+      <tr><td class="plabel">โปรแกรมคลินิกที่เคยใช้</td><td class="pval">${esc(val('clinicSoftware'))}</td></tr>
+      <tr><td class="plabel">การเดินทางมาทำงาน</td><td class="pval">${esc(commuteText)}</td></tr>
+      ${isDental ? `<tr><td class="plabel">งานที่ช่วยได้</td><td class="pval">${esc(dentalTasksText)}</td></tr>` : ''}
+      <tr><td class="plabel">ความสามารถอื่นๆ</td><td class="pval">${esc(val('otherSkills'))}</td></tr>
+    </table>
+
+    <div class="psection">บุคคลอ้างอิง</div>
+    <table>
+      <tr><td class="plabel">ชื่อ-นามสกุล</td><td class="pval">${esc(val('refName'))}</td></tr>
+      <tr><td class="plabel">ความสัมพันธ์</td><td class="pval">${esc(val('refRelation'))}</td></tr>
+      <tr><td class="plabel">เบอร์โทรศัพท์</td><td class="pval">${esc(val('refPhone'))}</td></tr>
+    </table>
+
+    <table>
+      <tr><td class="plabel">การยืนยัน</td><td class="pval">${checked('confirmTruth') ? '✓' : '☐'} ข้าพเจ้ายืนยันขอรับรองว่าข้อมูลทั้งหมดเป็นความจริง</td></tr>
+      <tr><td class="plabel">การยินยอม</td><td class="pval">${checked('consentUse') ? '✓' : '☐'} ข้าพเจ้ายินยอมให้บริษัทสามารถใช้ข้อมูลทั้งหมดนี้เพื่อประโยชน์แก่ข้าพเจ้าในการสมัครงาน</td></tr>
+    </table>
+
+    <div class="psign">
+      <div>
+        <div class="line"></div>
+        <div>( ${esc(val('signature'))} )</div>
+        <div>ผู้สมัคร &nbsp; วันที่ ${fmtDate(val('fillDate'))}</div>
+      </div>
+    </div>
+  `;
+  document.getElementById('printArea').innerHTML = html;
+}
+
+// ---- Google Sheets integration ----
+// วิธีเปิดใช้งาน: สร้าง Google Apps Script Web App ตามคู่มือที่แนบมา แล้วนำ URL ที่ได้มาแทนที่ค่าด้านล่างนี้
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyXEFMKAnYiYy3Ra4lPppL8-QSqEpjDiZwZYLPwMs886mR99WODDwW2hY_qZRn_M6lc_Q/exec";
+
+function getFormDataObject(){
+  const eduArr = [];
+  document.querySelectorAll('#eduList .repeat-block').forEach(b=>{
+    const level = b.querySelector('.edu-level').value;
+    const school = b.querySelector('.edu-school').value;
+    const major = b.querySelector('.edu-major').value;
+    const year = b.querySelector('.edu-year').value;
+    const gpa = b.querySelector('.edu-gpa').value;
+    if(level||school||major||year||gpa){
+      eduArr.push(`${level||'-'} | ${school||'-'} | ${major||'-'} | ${year||'-'} | เกรด ${gpa||'-'}`);
+    }
+  });
+  const workArr = [];
+  document.querySelectorAll('#workList .repeat-block').forEach(b=>{
+    const company = b.querySelector('.work-company').value;
+    const position = b.querySelector('.work-position').value;
+    const period = b.querySelector('.work-period').value;
+    const salary = b.querySelector('.work-salary').value;
+    const reason = b.querySelector('.work-reason').value;
+    if(company||position||period||salary||reason){
+      workArr.push(`${company||'-'} | ${position||'-'} | ${period||'-'} | ${salary||'-'} | ${reason||'-'}`);
+    }
+  });
+  const langArr = [];
+  document.querySelectorAll('#langList .repeat-block').forEach(b=>{
+    const name = b.querySelector('.lang-name').value.trim();
+    const level = b.querySelector('.lang-level').value;
+    if(name) langArr.push(`${name} (${level||'-'})`);
+  });
+  const dentalChecked = Array.from(document.querySelectorAll('.dental-task:checked')).map(cb=>cb.value);
+  const commuteArr = Array.from(document.querySelectorAll('.commute:checked')).map(cb=>cb.value);
+
+  return {
+    'วันเวลาที่ส่งข้อมูล': new Date().toLocaleString('th-TH'),
+    'ตำแหน่งที่สมัคร': val('position'),
+    'เงินเดือนที่คาดหวัง': val('expectedSalary'),
+    'วันที่พร้อมเริ่มงาน': val('startDate'),
+    'ทราบข่าวจาก': val('source'),
+    'ชื่อ': val('firstName'),
+    'นามสกุล': val('lastName'),
+    'ชื่อเล่น': val('nickname'),
+    'เพศ': val('gender'),
+    'วันเกิด': val('dob'),
+    'อายุ': val('age'),
+    'สัญชาติ': val('nationality'),
+    'ศาสนา': val('religion'),
+    'เลขบัตรประชาชน': val('idCard'),
+    'สถานภาพ': val('maritalStatus'),
+    'ที่อยู่': val('address'),
+    'เบอร์โทรศัพท์': val('phone'),
+    'อีเมล': val('email'),
+    'Line ID': val('lineId'),
+    'ผู้ติดต่อฉุกเฉิน (ชื่อ)': val('emergencyName'),
+    'ผู้ติดต่อฉุกเฉิน (เบอร์โทร)': val('emergencyPhone'),
+    'ประวัติการศึกษา': eduArr.join(' / '),
+    'ประสบการณ์ทำงาน': workArr.join(' / '),
+    'ภาษาอังกฤษ': val('englishLevel'),
+    'ภาษาอื่นๆ': langArr.join(', '),
+    'ทักษะคอมพิวเตอร์': val('computerSkills'),
+    'โปรแกรมคลินิกที่เคยใช้': val('clinicSoftware'),
+    'การเดินทางมาทำงาน': commuteArr.join(', '),
+    'งานที่ช่วยได้ (ผู้ช่วยทันตแพทย์)': dentalChecked.join(', '),
+    'ความสามารถอื่นๆ': val('otherSkills'),
+    'บุคคลอ้างอิง (ชื่อ)': val('refName'),
+    'บุคคลอ้างอิง (ความสัมพันธ์)': val('refRelation'),
+    'บุคคลอ้างอิง (เบอร์โทร)': val('refPhone'),
+    'ชื่อผู้ลงนาม': val('signature'),
+    'วันที่กรอกใบสมัคร': val('fillDate'),
+    'ยืนยันข้อมูลเป็นจริง': checked('confirmTruth') ? 'ใช่' : 'ไม่ใช่',
+    'ยินยอมให้ใช้ข้อมูล': checked('consentUse') ? 'ใช่' : 'ไม่ใช่'
+  };
+}
+
+function saveToGoogleSheet(){
+  if(!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.indexOf('PASTE_YOUR') !== -1) return; // ยังไม่ได้ตั้งค่า URL
+  try{
+    const data = getFormDataObject();
+    fetch(GOOGLE_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(data)
+    });
+  }catch(e){
+    console.error('บันทึกลง Google Sheet ไม่สำเร็จ', e);
+  }
+}
+
+async function generatePdfDoc(){
+  buildPrintArea();
+  // give the browser a tick to lay out / load the photo image
+  await new Promise(r => setTimeout(r, 150));
+
+  const printEl = document.getElementById('printArea');
+  const canvas = await html2canvas(printEl, { scale: 1.5, useCORS: true, backgroundColor: '#ffffff' });
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF('p', 'mm', 'a4');
+  const pdfWidth = doc.internal.pageSize.getWidth();
+  const pdfHeight = doc.internal.pageSize.getHeight();
+  const imgData = canvas.toDataURL('image/jpeg', 0.88);
+
+  const margin = 8; // mm, keeps content safely inside the A4 page
+  const imgWidth = pdfWidth - margin * 2;
+  const imgHeight = canvas.height * imgWidth / canvas.width;
+  const pageContentHeight = pdfHeight - margin * 2;
+
+  let heightLeft = imgHeight;
+  let offsetY = 0;
+
+  doc.addImage(imgData, 'JPEG', margin, margin, imgWidth, imgHeight);
+  heightLeft -= pageContentHeight;
+
+  while (heightLeft > 0) {
+    offsetY += pageContentHeight;
+    doc.addPage();
+    doc.addImage(imgData, 'JPEG', margin, margin - offsetY, imgWidth, imgHeight);
+    heightLeft -= pageContentHeight;
+  }
+
+  const fullName = (val('firstName')+'-'+val('lastName')).trim().replace(/\s+/g,'') || 'ผู้สมัคร';
+  const posName = val('position').replace(/\s+/g,'').replace(/[()\/]/g,'') || 'ใบสมัครงาน';
+  const filename = `ใบสมัครงาน-${posName}-${fullName}.pdf`;
+
+  return { doc, filename };
+}
+
+async function downloadPDF(){
+  const form = document.getElementById('jobForm');
+  if(!form.checkValidity()){
+    form.reportValidity();
+    return;
+  }
+  if(!validatePhoto()){
+    document.getElementById('status').textContent = 'กรุณาอัปโหลดรูปถ่ายก่อนดาวน์โหลด PDF';
+    return;
+  }
+  const btn = document.getElementById('downloadBtn');
+  const status = document.getElementById('status');
+  btn.disabled = true;
+  btn.textContent = 'กำลังสร้าง PDF...';
+  status.textContent = '';
+
+  try{
+    saveToGoogleSheet();
+    const { doc, filename } = await generatePdfDoc();
+    doc.save(filename);
+    status.textContent = 'ดาวน์โหลด PDF สำเร็จแล้ว ✓';
+  }catch(err){
+    console.error(err);
+    status.textContent = 'เกิดข้อผิดพลาดในการสร้าง PDF กรุณาลองใหม่อีกครั้ง';
+  }finally{
+    btn.disabled = false;
+    btn.textContent = '⬇ ดาวน์โหลดเป็น PDF';
+  }
+}
+
+async function sharePDF(){
+  const form = document.getElementById('jobForm');
+  if(!form.checkValidity()){
+    form.reportValidity();
+    return;
+  }
+  if(!validatePhoto()){
+    document.getElementById('status').textContent = 'กรุณาอัปโหลดรูปถ่ายก่อนแชร์ PDF';
+    return;
+  }
+  const btn = document.getElementById('shareBtn');
+  const status = document.getElementById('status');
+  btn.disabled = true;
+  btn.textContent = 'กำลังเตรียมไฟล์...';
+  status.textContent = '';
+
+  try{
+    saveToGoogleSheet();
+    const { doc, filename } = await generatePdfDoc();
+    const blob = doc.output('blob');
+    const file = new File([blob], filename, { type: 'application/pdf' });
+
+    if(navigator.canShare && navigator.canShare({ files: [file] })){
+      await navigator.share({
+        files: [file],
+        title: 'ใบสมัครงาน',
+        text: 'ใบสมัครงาน - ' + ((val('firstName')+' '+val('lastName')).trim() || '')
+      });
+      status.textContent = 'เปิดหน้าต่างแชร์แล้ว เลือก LINE หรืออีเมลเพื่อส่งไฟล์ ✓';
+    } else {
+      doc.save(filename);
+      status.textContent = 'อุปกรณ์นี้ไม่รองรับการแชร์ไฟล์โดยตรง ระบบดาวน์โหลด PDF ให้แล้ว กรุณาแนบไฟล์ส่งทางอีเมล/LINE ด้วยตนเอง';
+    }
+  }catch(err){
+    if(err && err.name === 'AbortError'){
+      status.textContent = 'ยกเลิกการแชร์';
+    }else{
+      console.error(err);
+      status.textContent = 'เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง หรือใช้ปุ่มดาวน์โหลดแทน';
+    }
+  }finally{
+    btn.disabled = false;
+    btn.textContent = '📤 แชร์ไฟล์ PDF (Email/LINE)';
+  }
+}
+</script>
+</body>
+</html>
