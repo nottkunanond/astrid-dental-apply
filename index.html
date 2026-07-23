@@ -443,7 +443,7 @@
       <button type="button" class="btn-primary" id="downloadBtn" onclick="downloadPDF()">⬇ ดาวน์โหลดเป็น PDF</button>
     </div>
     <div id="status"></div>
-    <p class="hint" style="text-align:right;">หมายเหตุ: ปุ่ม "แชร์ไฟล์ PDF" จะเปิดหน้าต่างแชร์ของอุปกรณ์ (รองรับดีที่สุดบนมือถือ) ให้เลือกส่งผ่าน LINE หรืออีเมลได้โดยตรง หากอุปกรณ์ไม่รองรับ ระบบจะดาวน์โหลดไฟล์ให้แทน สามารถแนบไฟล์ส่งเองได้ภายหลัง</p>
+    <p class="hint" style="text-align:right;">หมายเหตุ: ปุ่ม "แชร์ไฟล์ PDF" จะเปิดหน้าต่างแชร์ของอุปกรณ์ (รองรับดีที่สุดบนมือถือ) ให้เลือกส่งผ่าน LINE หรือแอปอีเมลได้โดยตรง หากอุปกรณ์ไม่รองรับ ระบบจะดาวน์โหลดไฟล์ให้แทน สามารถแนบไฟล์ส่งเองได้ภายหลัง</p>
   </form>
 </div>
 
@@ -822,10 +822,17 @@ function getFormDataObject(){
   };
 }
 
-function saveToGoogleSheet(){
+function saveToGoogleSheet(doc, filename){
   if(!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.indexOf('PASTE_YOUR') !== -1) return; // ยังไม่ได้ตั้งค่า URL
   try{
     const data = getFormDataObject();
+    if(doc && filename){
+      // แนบไฟล์ PDF (base64) ไปด้วย เพื่อให้ฝั่ง Apps Script บันทึกไฟล์ลง Google Drive ของคลินิกโดยอัตโนมัติ
+      const dataUri = doc.output('datauristring');
+      const base64 = dataUri.split(',')[1] || '';
+      data.pdfBase64 = base64;
+      data.pdfFilename = filename;
+    }
     fetch(GOOGLE_SCRIPT_URL, {
       method: 'POST',
       mode: 'no-cors',
@@ -833,7 +840,7 @@ function saveToGoogleSheet(){
       body: JSON.stringify(data)
     });
   }catch(e){
-    console.error('บันทึกลง Google Sheet ไม่สำเร็จ', e);
+    console.error('บันทึกลง Google Sheet/Drive ไม่สำเร็จ', e);
   }
 }
 
@@ -898,8 +905,8 @@ async function downloadPDF(){
   status.textContent = '';
 
   try{
-    saveToGoogleSheet();
     const { doc, filename } = await generatePdfDoc();
+    saveToGoogleSheet(doc, filename);
     doc.save(filename);
     status.textContent = 'ดาวน์โหลด PDF สำเร็จแล้ว ✓';
   }catch(err){
@@ -928,8 +935,8 @@ async function sharePDF(){
   status.textContent = '';
 
   try{
-    saveToGoogleSheet();
     const { doc, filename } = await generatePdfDoc();
+    saveToGoogleSheet(doc, filename);
     const blob = doc.output('blob');
     const file = new File([blob], filename, { type: 'application/pdf' });
 
@@ -956,6 +963,6 @@ async function sharePDF(){
     btn.textContent = '📤 แชร์ไฟล์ PDF (Email/LINE)';
   }
 }
-</script>
+</script>https://script.google.com/macros/s/AKfycby7UIkBVYZiRzD96boX-plJb4bbJBalMvNC1RJ0WnfrwqnLoQk1GK56a1KaGiJg8szfGw/exec
 </body>
 </html>
